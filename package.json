@@ -1,0 +1,10 @@
+{
+  "name": "disclosure-ufo-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A just-for-fun, strategy-game-style globe of simulated UFO sightings and replayed NUFORC reports.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

@@ -1,0 +1,1187 @@
+<title>Disclosure</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2304090d'/%3E%3Cpath d='M11 12h10l6 18H5z' fill='%23ff2d3d' opacity='.4'/%3E%3Cpath d='M11 8a5 5 0 0 1 10 0z' fill='%23ff8a94'/%3E%3Cellipse cx='16' cy='9.5' rx='13' ry='3.6' fill='%23ff2d3d'/%3E%3Ccircle cx='16' cy='18.5' r='1.9' fill='%235fe0e3'/%3E%3Cpath d='M12.5 18l3.5 3.5 3.5-3.5M16 20.5v5M16 25.5l-2.2 3.5M16 25.5l2.2 3.5' stroke='%235fe0e3' stroke-width='1.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=Barlow:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<style>
+/* Layout: full-height command console. Contact log left, globe centre, region tally right; stacks on phones. Single dark look by design. */
+:root {
+  --void: #04090d;
+  --panel: #08151c;
+  --panel-2: #0c1f28;
+  --line: #16353f;
+  --grid: #1d5363;
+  --cyan: #5fe0e3;
+  --text: #c6e4e7;
+  --muted: #6c9097;
+  --amber: #f0b03a;
+  --red: #ff2d3d;
+  --red-dim: #5a1018;
+  --f-display: "Oxanium", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --f-data: "Share Tech Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--f-body);
+  font-size: 14px;
+  overflow: hidden;
+}
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 280px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "top top top" "feed globe regions";
+  gap: 10px;
+  padding-block: 10px;
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  padding-right: max(10px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- top bar ---------- */
+.top {
+  grid-area: top;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.logo { width: 44px; height: 44px; flex: none; filter: drop-shadow(0 0 6px rgba(255,45,61,.45)); }
+.logo .beam { animation: beam 2.4s ease-in-out infinite; }
+@keyframes beam { 50% { opacity: .2; } }
+.brand h1 {
+  margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 20px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--cyan);
+}
+.brand small { font-family: var(--f-data); font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+.sim {
+  font-family: var(--f-data); font-size: 10px; letter-spacing: .12em;
+  color: var(--amber); border: 1px solid var(--amber); padding: 2px 6px; margin-left: 6px;
+}
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-left: auto; }
+.stat { display: flex; flex-direction: column; }
+.stat b { font-family: var(--f-data); font-weight: 400; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+.stat.red b { color: var(--red); }
+.stat.amber b { color: var(--amber); }
+.clock { font-family: var(--f-data); font-size: 13px; color: var(--text); letter-spacing: .06em; }
+.controls { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn {
+  background: var(--panel-2); border: 1px solid var(--grid); padding: 6px 10px;
+  font-family: var(--f-data); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.btn[aria-pressed="true"] { background: var(--cyan); color: var(--void); border-color: var(--cyan); }
+.source { display: flex; }
+.source .btn + .btn { border-left: 0; }
+.source .btn[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: var(--void); }
+.sim.real { color: var(--cyan); border-color: var(--cyan); }
+.filters { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.pick { display: flex; flex-direction: column; gap: 3px; }
+.pick span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pick select {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--grid);
+  padding: 5px 8px; font-family: var(--f-data); font-size: 12px; width: 170px; max-width: 100%;
+}
+.pick select:hover { border-color: var(--cyan); }
+.pick select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+
+/* ---------- panels ---------- */
+.panel {
+  background: var(--panel); border: 1px solid var(--line);
+  display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative;
+}
+.panel::before, .panel::after {
+  content: ""; position: absolute; width: 10px; height: 10px; border: 2px solid var(--cyan); pointer-events: none;
+}
+.panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.panel h2 {
+  margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line);
+  font-family: var(--f-display); font-weight: 500; font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--cyan); display: flex; justify-content: space-between; align-items: baseline;
+}
+.panel h2 small { font-family: var(--f-data); color: var(--muted); letter-spacing: .05em; font-size: 11px; }
+.scroll { overflow-y: auto; min-height: 0; flex: 1; scrollbar-width: thin; scrollbar-color: var(--grid) transparent; }
+
+.feed { grid-area: feed; }
+.feed ul, .regions ul { list-style: none; margin: 0; padding: 0; }
+.ev {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 2px 8px; align-items: start;
+  padding: 9px 14px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.ev:hover, .ev.sel { background: var(--panel-2); }
+.ev .ico { width: 18px; height: 12px; margin-top: 3px; opacity: .45; }
+.ev.live .ico { opacity: 1; animation: blink 1s steps(2) infinite; }
+.ev .place { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev .meta { grid-column: 2 / 4; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev time { font-family: var(--f-data); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag {
+  font-family: var(--f-data); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 1px 5px; border: 1px solid var(--grid); color: var(--cyan);
+}
+.tag.abduction { border-color: var(--red); color: var(--void); background: var(--red); }
+.tag.encounter { border-color: var(--red); color: var(--red); }
+.tag.radar { border-color: var(--amber); color: var(--amber); }
+@keyframes blink { 50% { opacity: .25; } }
+
+.regions { grid-area: regions; }
+.rg {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 14px;
+  border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.rg:hover, .rg.sel { background: var(--panel-2); }
+.rg .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 7px; }
+.rg .nm i { width: 8px; height: 8px; background: var(--amber); display: inline-block; flex: none; }
+.rg .ct { font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.rg .ct em { font-style: normal; color: var(--red); margin-left: 6px; }
+.rg .bar { grid-column: 1 / 3; height: 3px; background: var(--line); }
+.rg .bar span { display: block; height: 100%; background: var(--amber); }
+.empty { padding: 14px; color: var(--muted); font-size: 13px; }
+
+/* ---------- globe ---------- */
+.globe {
+  grid-area: globe; position: relative; min-height: 0; overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 50% 50%, #0b2430 0%, var(--void) 62%);
+}
+.globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.globe canvas.dragging { cursor: grabbing; }
+.globe::after { /* faint scanlines */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(95,224,227,.035) 0 1px, transparent 1px 3px);
+}
+.hud { position: absolute; font-family: var(--f-data); font-size: 11px; color: var(--muted); letter-spacing: .08em; z-index: 2; }
+.hud.tl { top: 12px; left: 14px; }
+.hud.tr { top: 12px; right: 14px; text-align: right; }
+.hud.bl { bottom: 12px; left: 14px; }
+.hud b { color: var(--cyan); font-weight: 400; }
+.zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; z-index: 3; }
+.zoom .btn { width: 32px; height: 32px; padding: 0; font-size: 16px; }
+
+.toast {
+  position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 4;
+  background: var(--red-dim); border: 1px solid var(--red); color: #ffd9dc;
+  padding: 8px 14px; font-family: var(--f-display); letter-spacing: .14em; text-transform: uppercase; font-size: 12px;
+  max-width: calc(100% - 32px); text-align: center; cursor: pointer;
+  box-shadow: 0 0 24px rgba(255,45,61,.35);
+}
+.toast b { color: #fff; font-weight: 700; }
+
+.card {
+  position: absolute; left: 12px; bottom: 36px; width: min(340px, calc(100% - 64px)); z-index: 3;
+  background: rgba(8, 21, 28, .94); border: 1px solid var(--grid); padding: 12px 14px 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+.card header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.card header code { font-family: var(--f-data); color: var(--cyan); font-size: 12px; }
+.card .x { margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px; }
+.card .x:hover { color: var(--cyan); }
+.card h3 { margin: 0 0 8px; font-family: var(--f-display); font-weight: 700; font-size: 17px; letter-spacing: .04em; text-wrap: balance; }
+.card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 0 0 8px; font-size: 12px; }
+.card dt { color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; padding-top: 2px; }
+.card dd { margin: 0; font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.card p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text); }
+.card .hist { font-size: 12px; color: var(--muted); margin-top: 8px; display: grid; gap: 3px; }
+.cred-High { color: var(--red); }
+.cred-Medium { color: var(--amber); }
+
+/* ---------- about ---------- */
+.aboutLink { color: var(--amber); text-decoration: underline; text-underline-offset: 2px; }
+.aboutLink:hover { color: var(--text); }
+.about {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  background: rgba(2, 6, 9, .78); backdrop-filter: blur(3px);
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.about-panel {
+  position: relative; width: min(640px, 100%); max-height: 100%; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--grid); padding: 18px 24px 22px;
+  box-shadow: 0 0 40px rgba(95, 224, 227, .12);
+  scrollbar-width: thin; scrollbar-color: var(--grid) transparent;
+}
+.about-panel:focus { outline: none; }
+.about-panel header { display: flex; align-items: center; gap: 8px; }
+.about-panel header code { font-family: var(--f-data); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+.about-panel .x { margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 22px; line-height: 1; padding: 2px 6px; }
+.about-panel .x:hover { color: var(--cyan); }
+.about-panel h2 {
+  margin: 6px 0 10px; font-family: var(--f-display); font-weight: 700; font-size: 30px;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); text-wrap: balance;
+}
+.about-panel h3 {
+  margin: 20px 0 6px; font-family: var(--f-display); font-weight: 500; font-size: 12px;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--amber);
+}
+.about-panel p, .about-panel li { font-size: 15px; line-height: 1.55; max-width: 62ch; }
+.about-panel p { margin: 0 0 8px; }
+.about-panel .lede { font-size: 17px; color: #e6f6f7; border-left: 3px solid var(--red); padding-left: 12px; }
+.about-panel ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.about-panel ul + p { margin-top: 12px; }
+.about-panel a { color: var(--cyan); }
+.about-panel b { color: #e6f6f7; }
+.credits { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0 0 18px; font-size: 13px; }
+.credits dt { color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; padding-top: 3px; }
+.credits dd { margin: 0; }
+
+/* ---------- phone ---------- */
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  .app {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "top" "globe" "feed" "regions";
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .globe { height: min(110vw, 72vh); }
+  .feed .scroll, .regions .scroll { max-height: 420px; }
+  .stats { margin-left: 0; }
+  .card { bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev.live .ico, .logo .beam { animation: none; }
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" role="img" aria-label="UFO beaming up a humanoid figure">
+        <path class="beam" d="M11 12h10l6 18H5z" fill="#ff2d3d" opacity=".4"/>
+        <path d="M11 8a5 5 0 0 1 10 0z" fill="#ff8a94"/>
+        <ellipse cx="16" cy="9.5" rx="13" ry="3.6" fill="#ff2d3d"/>
+        <circle cx="9" cy="9.8" r=".9" fill="#fff"/><circle cx="16" cy="10.4" r=".9" fill="#fff"/><circle cx="23" cy="9.8" r=".9" fill="#fff"/>
+        <circle cx="16" cy="18.5" r="1.9" fill="#5fe0e3"/>
+        <path d="M12.5 18l3.5 3.5 3.5-3.5M16 20.5v5M16 25.5l-2.2 3.5M16 25.5l2.2 3.5" stroke="#5fe0e3" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Disclosure <span class="sim" id="srcPill">SIMULATED FEED</span></h1>
+        <small>Global UAP &amp; abduction contact monitor · <a href="#about" class="aboutLink" id="aboutLink">for entertainment only</a></small>
+      </div>
+    </div>
+    <div class="clock" id="clock">--:--:-- UTC</div>
+    <div class="source" role="group" aria-label="Data source">
+      <button class="btn" id="srcGen" aria-pressed="true">Generated</button>
+      <button class="btn" id="srcReal" aria-pressed="false">NUFORC data</button>
+    </div>
+    <div class="filters">
+      <label class="pick" for="fCont"><span>Continent</span><select id="fCont"></select></label>
+      <label class="pick" for="fCountry"><span>Country</span><select id="fCountry"></select></label>
+    </div>
+    <div class="controls">
+      <button class="btn" id="pause" aria-pressed="false">Pause feed</button>
+      <button class="btn" id="speed" aria-pressed="false">Rate 1×</button>
+      <button class="btn" id="track" aria-pressed="true">Track new contacts</button>
+      <button class="btn" id="aboutBtn" aria-haspopup="dialog">About</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b><span>Contacts logged</span></div>
+      <div class="stat red"><b id="sActive">0</b><span>Active now</span></div>
+      <div class="stat red"><b id="sAbd">0</b><span>Abductions</span></div>
+      <div class="stat amber"><b id="sRegions">0</b><span>Regions flagged</span></div>
+    </div>
+  </header>
+
+  <section class="panel feed">
+    <h2>Contact log <small id="feedCount">0 entries</small></h2>
+    <div class="scroll"><ul id="feedList"></ul></div>
+  </section>
+
+  <section class="globe" id="globe">
+    <canvas id="cv" aria-label="Rotating globe showing UFO contacts. Drag to rotate, scroll to zoom."></canvas>
+    <div class="hud tl">VIEW <b id="view">--</b><br>TRACKING <b id="trackLbl">ALL REGIONS</b></div>
+    <div class="hud tr">SCANNING <b id="scanLbl">--</b><br>NEXT CONTACT <b id="nextScan">--</b></div>
+    <div class="hud bl" id="hudNote">DRAG TO ROTATE · SCROLL TO ZOOM · CLICK A CONTACT</div>
+    <div class="zoom">
+      <button class="btn" id="zin" aria-label="Zoom in">+</button>
+      <button class="btn" id="zout" aria-label="Zoom out">−</button>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="card" id="card" hidden></div>
+  </section>
+
+  <section class="panel regions">
+    <h2>Flagged regions <small id="regCount">0</small></h2>
+    <div class="scroll"><ul id="regList"><li class="empty">No regions flagged yet.</li></ul></div>
+  </section>
+</div>
+
+<div class="about" id="about" hidden>
+  <section class="about-panel" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" tabindex="-1" id="aboutPanel">
+    <header>
+      <code>FILE DSC-000 · DECLASSIFIED</code>
+      <button class="x" id="aboutClose" aria-label="Close About">×</button>
+    </header>
+    <h2 id="aboutTitle">Full disclosure</h2>
+    <p class="lede">Disclosure is a toy. It is not a real UFO tracker, it is not a serious app, and it should only be taken for entertainment purposes.</p>
+
+    <h3>What you are looking at</h3>
+    <ul>
+      <li><b>Generated mode</b> makes everything up. Every sighting, abduction, witness count, credibility rating and description is randomly generated by the page. None of it happened.</li>
+      <li><b>NUFORC data mode</b> replays real witness reports submitted to the National UFO Reporting Center between 1995 and 2023. They are unverified public reports, not evidence. Most have ordinary explanations such as satellites, aircraft, planets or balloons. The page shows them as if they were arriving now, so the "live" times are made up and only the "Observed" date is real.</li>
+      <li>Nothing on this page is a live feed. No public real-time UFO tracking service exists, and nothing here comes from any government or military source.</li>
+    </ul>
+
+    <h3>Please don't</h3>
+    <ul>
+      <li>use it to make decisions about safety, travel or anything else that matters;</li>
+      <li>treat a red UFO icon over your town as news.</li>
+    </ul>
+    <p>If you think you have actually seen something, you can file a report with the <a href="https://nuforc.org" target="_blank" rel="noopener">National UFO Reporting Center</a>.</p>
+
+    <h3>How it was made</h3>
+    <p>Disclosure was created using <a href="https://www.anthropic.com/claude-code" target="_blank" rel="noopener">Claude Code</a>, Anthropic's AI coding tool, as a fun experiment. Its look is inspired by the world-map screens of classic sci-fi strategy games. It is not affiliated with any game, game publisher, reporting center or government agency.</p>
+
+    <h3>Credits</h3>
+    <dl class="credits">
+      <dt>Real reports</dt><dd>NUFORC, via the <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2023/2023-06-20" target="_blank" rel="noopener">TidyTuesday 2023-06-20 dataset</a> (4,000-report sample)</dd>
+      <dt>World map</dt><dd>Natural Earth, via <a href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">world-atlas</a></dd>
+      <dt>Rendering</dt><dd><a href="https://d3js.org" target="_blank" rel="noopener">D3</a> and topojson-client</dd>
+      <dt>Type</dt><dd>Oxanium, Barlow and Share Tech Mono from Google Fonts</dd>
+    </dl>
+    <button class="btn" id="aboutOk">Back to the map</button>
+  </section>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ufo" viewBox="0 0 24 16">
+    <path d="M8 6a4 4 0 0 1 8 0z" fill="#ff8a94"/>
+    <ellipse cx="12" cy="8.5" rx="11" ry="3.4" fill="#ff2d3d"/>
+    <circle cx="6" cy="8.6" r="1" fill="#fff"/><circle cx="12" cy="9.4" r="1" fill="#fff"/><circle cx="18" cy="8.6" r="1" fill="#fff"/>
+    <path d="M9 11.5h6l2.5 4.5h-11z" fill="#ff2d3d" opacity=".45"/>
+  </symbol>
+</svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(() => {
+"use strict";
+const atlas = /*__ATLAS__*/null;
+
+// ---------- geography ----------
+const land = topojson.feature(atlas, atlas.objects.land);
+const borders = topojson.mesh(atlas, atlas.objects.countries, (a, b) => a !== b);
+const countries = topojson.feature(atlas, atlas.objects.countries).features
+  .filter(f => f.properties.name !== "Antarctica");
+const bounds = countries.map(f => d3.geoBounds(f));
+const RENAME = {
+  "United States of America": "United States", "Dem. Rep. Congo": "DR Congo", "Central African Rep.": "Central African Rep.",
+  "Bosnia and Herz.": "Bosnia & Herzegovina", "Dominican Rep.": "Dominican Republic", "Russia": "Russia",
+  "S. Sudan": "South Sudan", "Eq. Guinea": "Equatorial Guinea", "W. Sahara": "Western Sahara", "Solomon Is.": "Solomon Islands",
+  "Falkland Is.": "Falkland Islands", "Fr. S. Antarctic Lands": "French Southern Lands", "Turkey": "Türkiye"
+};
+const nameOf = f => RENAME[f.properties.name] || f.properties.name;
+function countryAt(p) {
+  for (let i = 0; i < countries.length; i++) {
+    const [[x0, y0], [x1, y1]] = bounds[i];
+    if (p[1] < y0 || p[1] > y1) continue;
+    if (x0 <= x1 ? (p[0] < x0 || p[0] > x1) : (p[0] < x0 && p[0] > x1)) continue;
+    if (d3.geoContains(countries[i], p)) return countries[i];
+  }
+  return null;
+}
+
+// Continents keyed by the atlas's own country names.
+const CONTINENTS = {
+  "Africa": ["Algeria", "Angola", "Benin", "Botswana", "Burkina Faso", "Burundi", "Cameroon", "Central African Rep.", "Chad", "Congo", "Côte d'Ivoire", "Dem. Rep. Congo", "Djibouti", "Egypt", "Eq. Guinea", "Eritrea", "Ethiopia", "Gabon", "Gambia", "Ghana", "Guinea", "Guinea-Bissau", "Kenya", "Lesotho", "Liberia", "Libya", "Madagascar", "Malawi", "Mali", "Mauritania", "Morocco", "Mozambique", "Namibia", "Niger", "Nigeria", "Rwanda", "S. Sudan", "Senegal", "Sierra Leone", "Somalia", "Somaliland", "South Africa", "Sudan", "Tanzania", "Togo", "Tunisia", "Uganda", "W. Sahara", "Zambia", "Zimbabwe", "eSwatini"],
+  "Asia": ["Afghanistan", "Armenia", "Azerbaijan", "Bangladesh", "Bhutan", "Brunei", "Cambodia", "China", "Cyprus", "Georgia", "India", "Indonesia", "Iran", "Iraq", "Israel", "Japan", "Jordan", "Kazakhstan", "Kuwait", "Kyrgyzstan", "Laos", "Lebanon", "Malaysia", "Mongolia", "Myanmar", "N. Cyprus", "Nepal", "North Korea", "Oman", "Pakistan", "Palestine", "Philippines", "Qatar", "Saudi Arabia", "South Korea", "Sri Lanka", "Syria", "Taiwan", "Tajikistan", "Thailand", "Timor-Leste", "Turkey", "Turkmenistan", "United Arab Emirates", "Uzbekistan", "Vietnam", "Yemen"],
+  "Europe": ["Albania", "Austria", "Belarus", "Belgium", "Bosnia and Herz.", "Bulgaria", "Croatia", "Czechia", "Denmark", "Estonia", "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Kosovo", "Latvia", "Lithuania", "Luxembourg", "Macedonia", "Moldova", "Montenegro", "Netherlands", "Norway", "Poland", "Portugal", "Romania", "Russia", "Serbia", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland", "Ukraine", "United Kingdom"],
+  "North America": ["Bahamas", "Belize", "Canada", "Costa Rica", "Cuba", "Dominican Rep.", "El Salvador", "Greenland", "Guatemala", "Haiti", "Honduras", "Jamaica", "Mexico", "Nicaragua", "Panama", "Puerto Rico", "Trinidad and Tobago", "United States of America"],
+  "South America": ["Argentina", "Bolivia", "Brazil", "Chile", "Colombia", "Ecuador", "Falkland Is.", "Guyana", "Paraguay", "Peru", "Suriname", "Uruguay", "Venezuela"],
+  "Oceania": ["Australia", "Fiji", "New Caledonia", "New Zealand", "Papua New Guinea", "Solomon Is.", "Vanuatu"]
+};
+const CONT_VIEW = {
+  "Africa": [[20, 2], 1.4], "Asia": [[90, 35], 1.15], "Europe": [[15, 52], 2.3],
+  "North America": [[-100, 45], 1.2], "South America": [[-60, -18], 1.5], "Oceania": [[145, -25], 1.6]
+};
+const continentOf = new Map();
+for (const [k, list] of Object.entries(CONTINENTS)) for (const n of list) continentOf.set(RENAME[n] || n, k);
+const byName = new Map(countries.map(f => [nameOf(f), f]));
+const boundsByName = new Map(countries.map((f, i) => [nameOf(f), bounds[i]]));
+const lowerName = new Map([...byName.keys()].map(n => [n.toLowerCase(), n]));
+const ALIAS = { "usa": "United States", "western australia": "Australia", "bosnia and herzegovina": "Bosnia & Herzegovina", "republic of macedonia": "Macedonia", "croatia (hrvatska)": "Croatia", "united arad emirates": "United Arab Emirates", "turkey": "Türkiye" };
+// Country for a point; falls back to the report's own country text for coastal points the coarse map misses.
+function resolveCountry(p, hint) {
+  const f = countryAt(p);
+  if (f) return nameOf(f);
+  const h = (hint || "").toLowerCase();
+  return ALIAS[h] || lowerName.get(h) || hint;
+}
+// Largest polygon of a country, so France centres on France and not French Guiana.
+function mainPart(f) {
+  if (f.geometry.type !== "MultiPolygon") return f;
+  let best = null, ba = -1;
+  for (const c of f.geometry.coordinates) { const g = { type: "Polygon", coordinates: c }; const a = d3.geoArea(g); if (a > ba) { ba = a; best = g; } }
+  return best;
+}
+function randomPointIn(name) {
+  const f = byName.get(name), [[x0, y0], [x1, y1]] = boundsByName.get(name);
+  let span = x1 - x0; if (span < 0) span += 360;
+  for (let i = 0; i < 500; i++) {
+    let lon = x0 + Math.random() * span; if (lon > 180) lon -= 360;
+    const p = [lon, y0 + Math.random() * (y1 - y0)];
+    if (d3.geoContains(f, p)) return p;
+  }
+  return d3.geoCentroid(mainPart(f));
+}
+
+// Well-known sighting locales; the generator clusters around these.
+const HOTSPOTS = [
+  ["Roswell, New Mexico", -104.52, 33.39, "United States", 3],
+  ["Rachel, Nevada", -115.60, 37.65, "United States", 3],
+  ["Phoenix, Arizona", -112.07, 33.45, "United States", 2],
+  ["Sedona, Arizona", -111.76, 34.87, "United States", 1],
+  ["Marfa, Texas", -104.02, 30.31, "United States", 1],
+  ["Stephenville, Texas", -98.20, 32.22, "United States", 1],
+  ["Hudson Valley, New York", -73.90, 41.70, "United States", 2],
+  ["Kecksburg, Pennsylvania", -79.46, 40.18, "United States", 1],
+  ["Gulf Breeze, Florida", -87.16, 30.36, "United States", 1],
+  ["Mount Rainier, Washington", -121.76, 46.85, "United States", 1],
+  ["Shag Harbour, Nova Scotia", -65.70, 43.50, "Canada", 1],
+  ["Falcon Lake, Manitoba", -95.31, 49.68, "Canada", 1],
+  ["Mexico City", -99.13, 19.43, "Mexico", 2],
+  ["Varginha, Minas Gerais", -45.43, -21.55, "Brazil", 2],
+  ["Colares, Pará", -48.28, -0.93, "Brazil", 1],
+  ["San Clemente, Maule", -71.00, -35.55, "Chile", 1],
+  ["Nazca, Ica", -74.93, -14.83, "Peru", 1],
+  ["Capilla del Monte, Córdoba", -64.52, -30.86, "Argentina", 1],
+  ["Rendlesham Forest, Suffolk", 1.43, 52.08, "United Kingdom", 2],
+  ["Bonnybridge, Falkirk", -3.89, 55.99, "United Kingdom", 1],
+  ["Hessdalen, Trøndelag", 11.19, 62.79, "Norway", 1],
+  ["Wallonia", 4.87, 50.47, "Belgium", 1],
+  ["Petrozavodsk, Karelia", 34.35, 61.79, "Russia", 1],
+  ["Dalnegorsk, Primorsky Krai", 135.57, 44.56, "Russia", 1],
+  ["Kumburgaz, Istanbul", 28.46, 41.02, "Türkiye", 1],
+  ["Tehran", 51.39, 35.69, "Iran", 1],
+  ["Ruwa, Mashonaland East", 31.24, -17.89, "Zimbabwe", 1],
+  ["Shanghai", 121.47, 31.23, "China", 1],
+  ["Hokkaido", 142.80, 43.20, "Japan", 1],
+  ["Westall, Victoria", 145.13, -37.94, "Australia", 1],
+  ["Wycliffe Well, Northern Territory", 134.24, -20.79, "Australia", 1],
+  ["Kaikōura, Canterbury", 173.68, -42.40, "New Zealand", 1]
+];
+const hotspotPool = HOTSPOTS.flatMap(h => Array(h[4]).fill(h));
+
+// ---------- random data ----------
+const rand = (a, b) => a + Math.random() * (b - a);
+const randi = (a, b) => Math.floor(rand(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const wpick = list => { let r = Math.random() * list.reduce((s, x) => s + x.w, 0); for (const x of list) { if ((r -= x.w) < 0) return x; } return list[0]; };
+
+const TYPES = [
+  { k: "sighting", label: "Sighting", w: 60 },
+  { k: "radar", label: "Radar contact", w: 12 },
+  { k: "encounter", label: "Close encounter", w: 15 },
+  { k: "abduction", label: "Abduction", w: 13 }
+];
+const SHAPES = ["Disc", "Triangle", "Orb", "Cigar", "Tic-tac", "Chevron", "Light cluster", "Cylinder", "Sphere", "Diamond"];
+const CREDS = [{ k: "Low", w: 45 }, { k: "Medium", w: 38 }, { k: "High", w: 17 }];
+
+function describe(type, shape, witnesses) {
+  const s = shape.toLowerCase();
+  switch (type) {
+    case "sighting":
+      return `${witnesses} witness${witnesses > 1 ? "es" : ""} report a ${s} ${pick(["hovering", "drifting slowly", "moving erratically", "holding position", "accelerating sharply"])} ${pick(["above the treeline", "over the highway", "near the water tower", "over farmland", "above the ridge", "over the reservoir"])}, ${pick(["completely silent", "with a low hum", "pulsing white light", "shifting from amber to green", "with a ring of red lights"])}.`;
+    case "radar":
+      return `${pick(["Civilian ATC", "Military air-defence radar", "Weather radar", "Coastal surveillance radar"])} tracked an unidentified return at ${randi(4, 60) * 1000} ft, ${randi(120, 4800)} kt. No transponder. Visual ${pick(["unconfirmed", "confirmed by one aircrew", "confirmed by two aircrews"])}.`;
+    case "encounter":
+      return `${shape} observed within ${randi(20, 300)} m of witnesses. ${pick(["Vehicle electrical failure reported.", "Scorched ground traces recovered.", "Livestock agitated before the event.", "Witnesses describe figures near the craft.", "Compass readings disrupted for 40 minutes."])}`;
+    default:
+      return `Subject reports ${randi(1, 6)} hour${Math.random() < .2 ? "" : "s"} of missing time ${pick(["while driving home", "after a bright light filled the bedroom", "on a rural footpath", "while camping", "after stopping for a stalled engine"])}. ${pick(["Found 3 km from last known position.", "Unexplained marks on forearm.", "Recalls an examination table and grey figures.", "Two witnesses corroborate the light.", "Watch stopped at 03:12."])}`;
+  }
+}
+
+// Real reports: [lon, lat, observed UTC, place, region, shape, duration, summary, country as written]
+// NUFORC reports with coordinates, 1995–2023, via the TidyTuesday 2023-06-20 dataset.
+const REAL = /*__NUFORC__*/[];
+const REAL_COUNTRY = REAL.map(r => resolveCountry([r[0], r[1]], r[8]));
+let deck = [], deckPos = 0;
+function buildDeck() {
+  deck = d3.shuffle(REAL.map((_, i) => i).filter(i => inFilter(REAL_COUNTRY[i])));
+  deckPos = 0;
+}
+
+// ---------- continent / country filter ----------
+const filter = { continent: "", country: "" };
+let allowed = null, allowedSet = null, allowedW = null, filterGeo = null;
+const inFilter = country => !allowedSet || allowedSet.has(country);
+function pickAllowed() {
+  let r = Math.random() * allowedW.total;
+  for (let i = 0; i < allowed.length; i++) { if ((r -= allowedW.w[i]) < 0) return nameOf(allowed[i]); }
+  return nameOf(allowed[0]);
+}
+function classify(text) {
+  if (/abduct|missing time|taken aboard|on board the craft/i.test(text)) return TYPES[3];
+  if (/landed|landing|\bbeings?\b|entit(y|ies)|creature|humanoid|alien figure/i.test(text)) return TYPES[2];
+  if (/radar/i.test(text)) return TYPES[1];
+  return TYPES[0];
+}
+function realEvent(ts) {
+  if (!deck.length) return null;
+  if (deckPos >= deck.length) { d3.shuffle(deck); deckPos = 0; }
+  const i = deck[deckPos++];
+  const [lon, lat, observed, place, rawRegion, shape, duration, text] = REAL[i];
+  // US states and Canadian provinces keep their own flags; elsewhere flag by country.
+  const region = /, (USA|Canada)$/.test(rawRegion) ? rawRegion : REAL_COUNTRY[i];
+  const type = classify(text);
+  return {
+    id: `NUF-${++seq}`, ts, lon, lat, place, region, country: REAL_COUNTRY[i], type: type.k, typeLabel: type.label, shape,
+    duration: duration || "Not stated", observed, text, real: true
+  };
+}
+
+let seq = 4100;
+let mode = "gen";
+const makeEvent = ts => mode === "real" ? realEvent(ts) : genEvent(ts);
+function genEvent(ts) {
+  let lon, lat, place, region;
+  const spots = allowed ? hotspotPool.filter(h => allowedSet.has(h[3])) : hotspotPool;
+  if (spots.length && Math.random() < 0.55) {
+    const h = pick(spots);
+    lon = h[1] + rand(-0.6, 0.6); lat = h[2] + rand(-0.4, 0.4);
+    place = h[0]; region = h[3];
+  } else if (allowed) {
+    region = pickAllowed();
+    [lon, lat] = randomPointIn(region);
+    place = `${region} · ${fmtLat(lat)} ${fmtLon(lon)}`;
+  } else {
+    for (let i = 0; i < 400; i++) {
+      lon = rand(-180, 180);
+      lat = Math.asin(rand(-0.83, 0.95)) * 180 / Math.PI;
+      const c = countryAt([lon, lat]);
+      if (c) { region = nameOf(c); break; }
+    }
+    if (!region) { region = "United States"; lon = -100; lat = 40; }
+    place = `${region} · ${fmtLat(lat)} ${fmtLon(lon)}`;
+  }
+  const type = wpick(TYPES);
+  const shape = pick(SHAPES);
+  const witnesses = type.k === "abduction" ? randi(1, 2) : randi(1, 14);
+  return {
+    id: `DSC-${++seq}`, ts, lon, lat, place, region, type: type.k, typeLabel: type.label, shape, witnesses,
+    duration: type.k === "radar" ? `${randi(8, 240)} s` : `${randi(1, 45)} min`,
+    cred: wpick(CREDS).k,
+    text: describe(type.k, shape, witnesses)
+  };
+}
+
+// ---------- formatting ----------
+const pad = n => String(n).padStart(2, "0");
+const fmtLat = v => `${Math.abs(v).toFixed(2)}°${v >= 0 ? "N" : "S"}`;
+const fmtLon = v => `${Math.abs(v).toFixed(2)}°${v >= 0 ? "E" : "W"}`;
+const fmtUTC = ts => { const d = new Date(ts); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`; };
+const fmtLocal = (ts, lon) => { const d = new Date(ts + Math.round(lon / 15) * 3600e3); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} (UTC${lon >= 0 ? "+" : "−"}${Math.abs(Math.round(lon / 15))})`; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- state ----------
+const ACTIVE_MS = 45000;
+const events = [];
+const regions = new Map();
+let selected = null; // {kind:'event', ev} | {kind:'region', rg}
+let paused = false, speed = 1, track = true;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function addEvent(ev, quiet) {
+  events.push(ev);
+  if (events.length > 500) events.shift();
+  let rg = regions.get(ev.region);
+  if (!rg) { rg = { name: ev.region, anchor: [ev.lon, ev.lat], count: 0, abd: 0, last: 0, recent: [] }; regions.set(ev.region, rg); }
+  rg.count++; if (ev.type === "abduction") rg.abd++;
+  rg.last = Math.max(rg.last, ev.ts); rg.recent.unshift(ev); rg.recent.length = Math.min(rg.recent.length, 4);
+  if (!quiet) {
+    if (ev.type === "abduction") toast(`Abduction reported · <b>${esc(ev.place)}</b>`, ev);
+    else if (ev.type === "encounter") toast(`Close encounter · <b>${esc(ev.place)}</b>`, ev);
+    if (track && Date.now() - lastInteract > 6000) focusOn([ev.lon, ev.lat]);
+    renderFeed(); renderRegions(); renderStats();
+  }
+}
+
+// ---------- DOM: feed, regions, stats ----------
+const $ = id => document.getElementById(id);
+const UFO_SVG = '<svg class="ico" viewBox="0 0 24 16" aria-hidden="true"><use href="#ufo"/></svg>';
+
+function renderFeed() {
+  const now = Date.now();
+  const list = events.slice(-80).reverse();
+  $("feedList").innerHTML = list.map(ev => `
+    <li class="ev${now - ev.ts < ACTIVE_MS ? " live" : ""}${selected?.ev === ev ? " sel" : ""}" data-id="${ev.id}" tabindex="0">
+      ${UFO_SVG}
+      <span class="place">${esc(ev.place)}</span>
+      <time>${fmtUTC(ev.ts)}</time>
+      <span class="meta"><span class="tag ${ev.type}">${ev.typeLabel}</span> ${esc(ev.shape)} · ${ev.real ? `seen ${ev.observed.slice(0, 10)}` : esc(ev.region)}</span>
+    </li>`).join("");
+  $("feedCount").textContent = `${events.length} entries`;
+}
+function renderRegions() {
+  const list = [...regions.values()].sort((a, b) => b.count - a.count);
+  const max = list[0]?.count || 1;
+  $("regList").innerHTML = list.length ? list.map(rg => `
+    <li class="rg${selected?.rg === rg ? " sel" : ""}" data-name="${esc(rg.name)}" tabindex="0">
+      <span class="nm"><i></i>${esc(rg.name)}</span>
+      <span class="ct">${rg.count}${rg.abd ? `<em>${rg.abd} abd</em>` : ""}</span>
+      <span class="bar"><span style="width:${(rg.count / max * 100).toFixed(1)}%"></span></span>
+    </li>`).join("") : '<li class="empty">No regions flagged yet.</li>';
+  $("regCount").textContent = list.length;
+}
+function renderStats() {
+  const now = Date.now();
+  $("sTotal").textContent = events.length;
+  $("sActive").textContent = events.filter(e => now - e.ts < ACTIVE_MS).length;
+  $("sAbd").textContent = events.filter(e => e.type === "abduction").length;
+  $("sRegions").textContent = regions.size;
+}
+
+$("feedList").addEventListener("click", e => {
+  const li = e.target.closest(".ev"); if (!li) return;
+  const ev = events.find(x => x.id === li.dataset.id); if (ev) selectEvent(ev, true);
+});
+$("regList").addEventListener("click", e => {
+  const li = e.target.closest(".rg"); if (!li) return;
+  const rg = regions.get(li.dataset.name); if (rg) selectRegion(rg, true);
+});
+for (const id of ["feedList", "regList"]) $(id).addEventListener("keydown", e => { if (e.key === "Enter") e.target.click(); });
+
+function selectEvent(ev, fly) {
+  selected = { kind: "event", ev };
+  const c = $("card");
+  c.innerHTML = `
+    <header><code>${ev.id}</code><span class="tag ${ev.type}">${ev.typeLabel}</span><button class="x" aria-label="Close">×</button></header>
+    <h3>${esc(ev.place)}</h3>
+    <dl>
+      <dt>Region</dt><dd>${esc(ev.region)}</dd>
+      ${ev.real ? `
+      <dt>Observed</dt><dd>${esc(ev.observed)} UTC</dd>
+      <dt>Replayed</dt><dd>${fmtUTC(ev.ts)} UTC</dd>` : `
+      <dt>Reported</dt><dd>${fmtUTC(ev.ts)} UTC</dd>
+      <dt>Local</dt><dd>${fmtLocal(ev.ts, ev.lon)}</dd>`}
+      <dt>Position</dt><dd>${fmtLat(ev.lat)} ${fmtLon(ev.lon)}</dd>
+      <dt>Shape</dt><dd>${esc(ev.shape)}</dd>
+      ${ev.real ? "" : `<dt>Witnesses</dt><dd>${ev.witnesses}</dd>`}
+      <dt>Duration</dt><dd>${esc(ev.duration)}</dd>
+      ${ev.real ? `<dt>Source</dt><dd>NUFORC witness report</dd>` : `<dt>Credibility</dt><dd class="cred-${ev.cred}">${ev.cred}</dd>`}
+    </dl>
+    <p>${ev.real ? `“${esc(ev.text)}”` : esc(ev.text)}</p>`;
+  c.hidden = false;
+  if (fly) focusOn([ev.lon, ev.lat]);
+  renderFeed(); renderRegions();
+}
+function selectRegion(rg, fly) {
+  selected = { kind: "region", rg };
+  const c = $("card");
+  c.innerHTML = `
+    <header><code>REGION FLAG</code><button class="x" aria-label="Close">×</button></header>
+    <h3>${esc(rg.name)}</h3>
+    <dl>
+      <dt>Contacts</dt><dd>${rg.count}</dd>
+      <dt>Abductions</dt><dd class="${rg.abd ? "cred-High" : ""}">${rg.abd}</dd>
+      <dt>Last contact</dt><dd>${fmtUTC(rg.last)} UTC</dd>
+    </dl>
+    <div class="hist">${rg.recent.map(ev => `<span>${fmtUTC(ev.ts)} · ${ev.typeLabel} · ${esc(ev.shape)}</span>`).join("")}</div>`;
+  c.hidden = false;
+  if (fly) focusOn(rg.anchor);
+  renderFeed(); renderRegions();
+}
+$("card").addEventListener("click", e => {
+  if (e.target.closest(".x")) { selected = null; $("card").hidden = true; renderFeed(); renderRegions(); }
+});
+
+let toastTimer, toastEv;
+function toast(html, ev) {
+  const t = $("toast"); t.innerHTML = html; t.hidden = false; toastEv = ev;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 5500);
+}
+$("toast").addEventListener("click", () => { if (toastEv) selectEvent(toastEv, true); $("toast").hidden = true; });
+
+// ---------- controls ----------
+$("pause").addEventListener("click", e => {
+  paused = !paused; e.currentTarget.setAttribute("aria-pressed", paused);
+  e.currentTarget.textContent = paused ? "Resume feed" : "Pause feed";
+});
+$("speed").addEventListener("click", e => {
+  speed = speed === 1 ? 4 : 1; e.currentTarget.setAttribute("aria-pressed", speed > 1);
+  e.currentTarget.textContent = `Rate ${speed}×`;
+  clearTimeout(nextTimer); scheduleNext();
+});
+$("track").addEventListener("click", e => {
+  track = !track; e.currentTarget.setAttribute("aria-pressed", track);
+});
+
+// ---------- globe ----------
+const wrap = $("globe"), cv = $("cv"), ctx = cv.getContext("2d");
+const projection = d3.geoOrthographic().clipAngle(90).precision(0.4);
+const path = d3.geoPath(projection, ctx);
+const graticule = d3.geoGraticule10();
+const sphere = { type: "Sphere" };
+let W = 0, H = 0, DPR = 1, zoom = 1, rot = [100, -25, 0];
+let lastInteract = 0, flight = null, hits = [], hover = null;
+const SCAN_MS = 8000;     // one pole-to-pole pass, including the pause
+const SCAN_PAUSE = 0.18;  // share of each cycle with no band on the globe
+const SCAN_TRAIL = 26;    // degrees of latitude the band's afterglow covers
+const SCAN_STEPS = 10;    // afterglow sub-bands
+const PING_DEG = 12;      // degrees behind the edge during which a contact flares
+const HEX_DLAT = 3;       // hex grid row spacing in degrees
+// Leading edge of the scan band; it runs north to south until its afterglow has cleared the south pole.
+function scanLat(t) {
+  const u = (t % SCAN_MS) / SCAN_MS;
+  if (u > 1 - SCAN_PAUSE) return null;
+  return 90 - (u / (1 - SCAN_PAUSE)) * (180 + SCAN_TRAIL);
+}
+// Hex cell centres in offset rows, roughly evenly spaced over the sphere.
+const HEX_ROWS = [];
+for (let lat = -87, r = 0; lat <= 87; lat += HEX_DLAT, r++) {
+  const dlon = HEX_DLAT * 1.15 / Math.max(0.12, Math.cos(lat * Math.PI / 180));
+  const cells = [];
+  for (let lon = -180 + (r % 2 ? dlon / 2 : 0); lon < 180; lon += dlon) cells.push([lon, lat]);
+  HEX_ROWS.push({ lat, cells });
+}
+
+function resize() {
+  const r = wrap.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+}
+new ResizeObserver(resize).observe(wrap);
+resize();
+
+function sunPoint(ts) {
+  const d = new Date(ts);
+  const start = Date.UTC(d.getUTCFullYear(), 0, 0);
+  const doy = (ts - start) / 864e5;
+  const dec = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10));
+  const hrs = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+  return [-(hrs - 12) * 15, dec];
+}
+
+function focusOn(p, z) {
+  const from = rot.slice();
+  let tl = -p[0];
+  let dl = ((tl - from[0]) % 360 + 540) % 360 - 180; // shortest way round
+  const to = [from[0] + dl, Math.max(-75, Math.min(75, -p[1])), 0];
+  flight = { from, to, z0: zoom, z1: z ?? zoom, t0: performance.now(), dur: reduceMotion ? 1 : 1100 };
+}
+function focusArea() {
+  if (filter.country) {
+    const m = mainPart(byName.get(filter.country));
+    const c = d3.geoCentroid(m), [[x0, y0], [x1, y1]] = d3.geoBounds(m);
+    let span = x1 - x0; if (span < 0) span += 360;
+    const ext = Math.max(y1 - y0, span * Math.cos(c[1] * Math.PI / 180), 1);
+    focusOn(c, Math.max(1, Math.min(5, 75 / ext)));
+  } else if (filter.continent) {
+    const [c, z] = CONT_VIEW[filter.continent];
+    focusOn(c, z);
+  }
+}
+
+function drawUfo(x, y, s, t, abd) {
+  const bob = reduceMotion ? 0 : Math.sin(t / 300 + x) * 1.6;
+  y += bob;
+  // tractor beam
+  const g = ctx.createLinearGradient(0, y, 0, y + s * 2.6);
+  g.addColorStop(0, "rgba(255,45,61,0.55)"); g.addColorStop(1, "rgba(255,45,61,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.5, y + s * 0.3); ctx.lineTo(x + s * 0.5, y + s * 0.3);
+  ctx.lineTo(x + s * (abd ? 1.3 : 0.9), y + s * 2.6 - bob); ctx.lineTo(x - s * (abd ? 1.3 : 0.9), y + s * 2.6 - bob);
+  ctx.closePath(); ctx.fill();
+  ctx.save();
+  ctx.shadowColor = "#ff2d3d"; ctx.shadowBlur = 14;
+  // dome
+  ctx.fillStyle = "#ff8a94";
+  ctx.beginPath(); ctx.ellipse(x, y - s * 0.2, s * 0.48, s * 0.5, 0, Math.PI, 0); ctx.fill();
+  // hull
+  ctx.fillStyle = "#ff2d3d";
+  ctx.beginPath(); ctx.ellipse(x, y, s * 1.15, s * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // running lights
+  const on = Math.floor(t / 250) % 3;
+  for (let i = -1; i <= 1; i++) {
+    ctx.fillStyle = (i + 1 === on) ? "#ffffff" : "#ffc3c8";
+    ctx.beginPath(); ctx.arc(x + i * s * 0.6, y + s * 0.05, s * 0.11, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawFlag(x, y, rg, hl) {
+  const label = String(rg.count);
+  ctx.font = "11px 'Share Tech Mono', monospace";
+  const w = ctx.measureText(label).width + 8;
+  ctx.strokeStyle = "#f0b03a"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 20); ctx.stroke();
+  ctx.fillStyle = "#f0b03a";
+  ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.lineTo(x + w, y - 20); ctx.lineTo(x + w - 3, y - 14.5); ctx.lineTo(x + w, y - 9); ctx.lineTo(x, y - 9); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#04090d"; ctx.textBaseline = "middle";
+  ctx.fillText(label, x + 3, y - 14.3);
+  ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
+  if (hl || zoom >= 1.8) {
+    ctx.fillStyle = "rgba(4,9,13,.8)";
+    const nw = ctx.measureText(rg.name).width + 8;
+    ctx.fillRect(x + w + 4, y - 21, nw, 13);
+    ctx.fillStyle = "#f0b03a"; ctx.fillText(rg.name, x + w + 8, y - 14.3);
+  }
+  hits.push({ x: x + w / 2, y: y - 12, r: 12, kind: "region", rg });
+}
+
+function draw(t) {
+  const now = Date.now();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const R = Math.max(40, Math.min(W, H) / 2 - 28) * zoom;
+  projection.scale(R).translate([W / 2, H / 2]).rotate(rot);
+  const cx = W / 2, cy = H / 2;
+
+  // atmosphere halo
+  const halo = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.12);
+  halo.addColorStop(0, "rgba(95,224,227,0.28)"); halo.addColorStop(1, "rgba(95,224,227,0)");
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2); ctx.fill();
+
+  // ocean
+  const sea = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.1, cx, cy, R);
+  sea.addColorStop(0, "#0f3a4a"); sea.addColorStop(1, "#061a23");
+  ctx.beginPath(); path(sphere); ctx.fillStyle = sea; ctx.fill();
+
+  // graticule
+  ctx.beginPath(); path(graticule); ctx.strokeStyle = "rgba(95,224,227,0.13)"; ctx.lineWidth = 0.7; ctx.stroke();
+
+  // land
+  ctx.beginPath(); path(land); ctx.fillStyle = "#16473f"; ctx.fill();
+  ctx.strokeStyle = "rgba(120,240,220,0.75)"; ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.beginPath(); path(borders); ctx.strokeStyle = "rgba(120,240,220,0.28)"; ctx.lineWidth = 0.6; ctx.stroke();
+
+  // tracked area
+  if (filterGeo) {
+    ctx.beginPath(); path(filterGeo);
+    ctx.fillStyle = "rgba(95,224,227,0.18)"; ctx.fill();
+    ctx.strokeStyle = "#5fe0e3"; ctx.lineWidth = 1.4; ctx.stroke();
+  }
+
+  // night side
+  const sun = sunPoint(now), anti = [sun[0] + 180, -sun[1]];
+  ctx.fillStyle = "rgba(1,4,8,0.32)";
+  for (const r of [90, 86, 82]) { ctx.beginPath(); path(d3.geoCircle().center(anti).radius(r)()); ctx.fill(); }
+
+  // scan band: a holographic band that travels over the globe from pole to pole
+  const centre = [-rot[0], -rot[1]];
+  const scan = reduceMotion ? null : scanLat(t);
+  if (scan !== null) {
+    const cap = r => d3.geoCircle().center([0, 90]).radius(Math.max(0.01, Math.min(180, r)))();
+    // afterglow: thin bands, brightest at the leading edge and fading towards the pole it came from
+    for (let i = 0; i < SCAN_STEPS; i++) {
+      const south = scan + i * SCAN_TRAIL / SCAN_STEPS, north = south + SCAN_TRAIL / SCAN_STEPS;
+      if (south > 90 || north < -90) continue;
+      ctx.beginPath(); path(cap(90 - south));
+      if (north < 90) path(cap(90 - north));
+      ctx.fillStyle = `rgba(95,224,227,${0.2 * (1 - i / SCAN_STEPS) ** 1.6})`;
+      ctx.fill("evenodd");
+    }
+    // hex grid lit inside the band
+    const hexR = R * (HEX_DLAT * Math.PI / 180) * 0.6;
+    const buckets = [[], [], [], []];
+    for (const row of HEX_ROWS) {
+      const d = row.lat - scan;
+      if (d < 0 || d > SCAN_TRAIL) continue;
+      const b = Math.min(3, Math.floor(d / SCAN_TRAIL * 4));
+      for (const p of row.cells) {
+        const ang = d3.geoDistance(p, centre);
+        if (ang > Math.PI / 2 - 0.05) continue;
+        const [x, y] = projection(p);
+        buckets[b].push([x, y, hexR * (0.3 + 0.7 * Math.cos(ang))]);
+      }
+    }
+    ctx.lineWidth = 0.8;
+    buckets.forEach((list, b) => {
+      if (!list.length) return;
+      ctx.beginPath();
+      for (const [x, y, r] of list) {
+        for (let k = 0; k <= 6; k++) {
+          const a = Math.PI / 6 + k * Math.PI / 3, hx = x + Math.cos(a) * r, hy = y + Math.sin(a) * r;
+          k ? ctx.lineTo(hx, hy) : ctx.moveTo(hx, hy);
+        }
+      }
+      const a = [0.75, 0.45, 0.25, 0.1][b];
+      ctx.strokeStyle = `rgba(150,245,245,${a})`; ctx.stroke();
+      ctx.fillStyle = `rgba(95,224,227,${a * 0.18})`; ctx.fill();
+    });
+    // leading edge
+    if (scan > -90 && scan < 90) {
+      ctx.save();
+      ctx.beginPath(); path(cap(90 - scan));
+      ctx.shadowColor = "#5fe0e3"; ctx.shadowBlur = 12;
+      ctx.strokeStyle = "rgba(190,255,255,0.95)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+    }
+  }
+  $("scanLbl").textContent = scan === null ? "STANDBY" : scan > 90 || scan < -90 ? "STANDBY" : fmtLat(scan);
+  // how recently the scan edge passed a latitude: 1 = just now, 0 = not lit
+  const pingOf = lat => {
+    if (scan === null) return 0;
+    const d = lat - scan;
+    return d >= 0 && d < PING_DEG ? 1 - d / PING_DEG : 0;
+  };
+  const drawPing = (x, y, k) => {
+    ctx.strokeStyle = `rgba(255,90,100,${k * 0.9})`; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(x, y, 3 + (1 - k) * 14, 0, Math.PI * 2); ctx.stroke();
+  };
+
+  // rim
+  ctx.beginPath(); path(sphere); ctx.strokeStyle = "rgba(95,224,227,0.7)"; ctx.lineWidth = 1.2; ctx.stroke();
+
+  hits = [];
+  const visible = p => d3.geoDistance(p, centre) < Math.PI / 2 - 0.02;
+
+  // region flags
+  for (const rg of regions.values()) {
+    if (!visible(rg.anchor)) continue;
+    const [x, y] = projection(rg.anchor);
+    drawFlag(x, y, rg, hover?.rg === rg || selected?.rg === rg);
+  }
+  // logged contacts (faded)
+  const actives = [];
+  for (const ev of events) {
+    const p = [ev.lon, ev.lat];
+    if (!visible(p)) continue;
+    const [x, y] = projection(p);
+    if (now - ev.ts < ACTIVE_MS) { actives.push([ev, x, y]); continue; }
+    const k = pingOf(ev.lat);
+    if (k) drawPing(x, y, k);
+    ctx.fillStyle = `rgba(255,${45 + k * 180},${61 + k * 160},${0.75 + k * 0.25})`;
+    ctx.beginPath(); ctx.arc(x, y, 2.3 + k * 1.5, 0, Math.PI * 2); ctx.fill();
+    hits.push({ x, y, r: 6, kind: "event", ev });
+  }
+  // active contacts: pulse rings + red UFO
+  for (const [ev, x, y] of actives) {
+    const abd = ev.type === "abduction";
+    const age = (now - ev.ts) / ACTIVE_MS;
+    const k = pingOf(ev.lat);
+    if (k) drawPing(x, y - 14, k);
+    if (!reduceMotion) {
+      for (let k = 0; k < 2; k++) {
+        const ph = ((t / 1600) + k / 2) % 1;
+        ctx.strokeStyle = `rgba(255,45,61,${(1 - ph) * 0.8})`; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(x, y, 6 + ph * (abd ? 34 : 24), (6 + ph * (abd ? 34 : 24)) * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = age > 0.85 ? (1 - age) / 0.15 : 1;
+    drawUfo(x, y - 14, abd ? 11 : 8.5, t, abd);
+    ctx.globalAlpha = 1;
+    hits.push({ x, y: y - 10, r: 16, kind: "event", ev });
+  }
+  // selection reticle
+  const selP = selected?.kind === "event" ? [selected.ev.lon, selected.ev.lat] : null;
+  if (selP && visible(selP)) {
+    const [x, y] = projection(selP), s = 20, c = 6;
+    ctx.strokeStyle = "#5fe0e3"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      ctx.moveTo(x + sx * s, y + sy * (s - c)); ctx.lineTo(x + sx * s, y + sy * s); ctx.lineTo(x + sx * (s - c), y + sy * s);
+    }
+    ctx.stroke();
+  }
+}
+
+let lastT = performance.now();
+function frame(t) {
+  const dt = Math.min(64, t - lastT); lastT = t;
+  if (flight) {
+    const k = Math.min(1, (t - flight.t0) / flight.dur), e = d3.easeCubicInOut(k);
+    rot = [flight.from[0] + (flight.to[0] - flight.from[0]) * e, flight.from[1] + (flight.to[1] - flight.from[1]) * e, 0];
+    zoom = flight.z0 + (flight.z1 - flight.z0) * e;
+    if (k >= 1) flight = null;
+  } else if (!dragging && !reduceMotion && Date.now() - lastInteract > 4000) {
+    rot[0] += dt * 0.004;
+  }
+  draw(t);
+  const c = [-rot[0], -rot[1]];
+  const lon = ((c[0] + 540) % 360) - 180;
+  $("view").textContent = `${fmtLat(c[1])} ${fmtLon(lon)} · ×${zoom.toFixed(1)}`;
+  requestAnimationFrame(frame);
+}
+
+// ---------- pointer ----------
+let dragging = false, start = null, moved = 0;
+function hitAt(x, y) {
+  let best = null, bd = Infinity;
+  for (const h of hits) { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { bd = d; best = h; } }
+  return best;
+}
+const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener("pointerdown", e => {
+  dragging = true; moved = 0; flight = null; lastInteract = Date.now();
+  start = { p: local(e), rot: rot.slice() };
+  cv.setPointerCapture(e.pointerId); cv.classList.add("dragging");
+});
+cv.addEventListener("pointermove", e => {
+  const p = local(e);
+  if (dragging) {
+    const dx = p[0] - start.p[0], dy = p[1] - start.p[1];
+    moved = Math.max(moved, Math.hypot(dx, dy));
+    const R = projection.scale(), k = 70 / R;
+    rot = [start.rot[0] + dx * k, Math.max(-85, Math.min(85, start.rot[1] - dy * k)), 0];
+    lastInteract = Date.now();
+  } else {
+    hover = hitAt(p[0], p[1]);
+    cv.style.cursor = hover ? "pointer" : "";
+  }
+});
+cv.addEventListener("pointerup", e => {
+  dragging = false; cv.classList.remove("dragging");
+  if (moved < 5) {
+    const h = hitAt(...local(e));
+    if (h?.kind === "event") selectEvent(h.ev, false);
+    else if (h?.kind === "region") selectRegion(h.rg, false);
+  }
+});
+cv.addEventListener("pointercancel", () => { dragging = false; cv.classList.remove("dragging"); });
+cv.addEventListener("wheel", e => {
+  e.preventDefault(); lastInteract = Date.now(); flight = null;
+  zoom = Math.max(0.7, Math.min(5, zoom * Math.exp(-e.deltaY * 0.0015)));
+}, { passive: false });
+$("zin").addEventListener("click", () => { zoom = Math.min(5, zoom * 1.35); lastInteract = Date.now(); });
+$("zout").addEventListener("click", () => { zoom = Math.max(0.7, zoom / 1.35); lastInteract = Date.now(); });
+
+// ---------- feed scheduler ----------
+let nextTimer, nextAt = 0;
+function scheduleNext() {
+  const delay = rand(2500, 8000) / speed;
+  nextAt = Date.now() + delay;
+  nextTimer = setTimeout(() => {
+    const ev = paused ? null : makeEvent(Date.now());
+    if (ev) addEvent(ev);
+    scheduleNext();
+  }, delay);
+}
+
+setInterval(() => {
+  const d = new Date();
+  $("clock").textContent = `${d.toISOString().slice(0, 10)} ${fmtUTC(d)} UTC`;
+  $("nextScan").textContent = paused ? "HOLD" : `${Math.max(0, (nextAt - Date.now()) / 1000).toFixed(0)}s`;
+  renderStats();
+  // refresh live markers in the log once a contact goes quiet
+  const live = document.querySelectorAll(".ev.live").length;
+  const nowLive = events.filter(e => Date.now() - e.ts < ACTIVE_MS).length;
+  if (live !== Math.min(nowLive, 80)) renderFeed();
+}, 1000);
+
+// ---------- data source: generated or real NUFORC replay ----------
+function startSource(next) {
+  mode = next;
+  try { localStorage.setItem("skywatch-source", mode); } catch (e) {}
+  const real = mode === "real";
+  $("srcGen").setAttribute("aria-pressed", !real);
+  $("srcReal").setAttribute("aria-pressed", real);
+  $("srcPill").textContent = real ? "NUFORC REPLAY" : "SIMULATED FEED";
+  $("srcPill").classList.toggle("real", real);
+  buildDeck();
+  $("hudNote").textContent = real
+    ? `REAL NUFORC REPORTS 1995–2023 · ${deck.length.toLocaleString()} IN DECK · REPLAYED AS NEW CONTACTS`
+    : "DRAG TO ROTATE · SCROLL TO ZOOM · CLICK A CONTACT";
+
+  // wipe the board
+  events.length = 0; regions.clear(); selected = null; seq = 4100;
+  $("card").hidden = true; $("toast").hidden = true;
+
+  // seed: last six hours of history plus a couple of live contacts
+  const now0 = Date.now();
+  const seed = [];
+  const histN = real ? Math.min(70, deck.length - 3) : 46; // no repeats when a country has few real reports
+  for (let i = 0; i < histN; i++) seed.push(makeEvent(now0 - rand(60e3, 6 * 3600e3)));
+  if (!real || deck.length > 2) seed.push(makeEvent(now0 - 30e3), makeEvent(now0 - 12e3));
+  let lead = makeEvent(now0 - 4e3);
+  if (!real) { while (lead.type !== "abduction") lead = makeEvent(now0 - 4e3); }
+  const history = seed.filter(Boolean).sort((a, b) => a.ts - b.ts);
+  for (const ev of history) addEvent(ev, true);
+  if (lead) addEvent(lead, true);
+  renderFeed(); renderRegions(); renderStats();
+  if (!lead) {
+    $("feedList").innerHTML = `<li class="empty">No NUFORC reports with coordinates on file for ${esc(filter.country || filter.continent)}. Switch to Generated, or pick another country.</li>`;
+  }
+  if (filter.continent || filter.country) focusArea();
+  else if (lead) focusOn([lead.lon, lead.lat], 1);
+  if (lead) toast(`${lead.typeLabel} reported · <b>${esc(lead.place)}</b>`, lead);
+  clearTimeout(nextTimer); scheduleNext();
+}
+$("srcGen").addEventListener("click", () => { if (mode !== "gen") startSource("gen"); });
+$("srcReal").addEventListener("click", () => { if (mode !== "real") startSource("real"); });
+
+// ---------- about ----------
+let aboutReturn = null;
+function openAbout() {
+  aboutReturn = document.activeElement;
+  $("about").hidden = false; $("aboutPanel").focus();
+}
+function closeAbout() {
+  $("about").hidden = true;
+  if (location.hash === "#about") history.replaceState(null, "", location.pathname + location.search);
+  aboutReturn?.focus?.();
+}
+$("aboutBtn").addEventListener("click", openAbout);
+$("aboutLink").addEventListener("click", e => { e.preventDefault(); openAbout(); });
+$("aboutClose").addEventListener("click", closeAbout);
+$("aboutOk").addEventListener("click", closeAbout);
+$("about").addEventListener("click", e => { if (e.target === e.currentTarget) closeAbout(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("about").hidden) closeAbout(); });
+if (location.hash === "#about") openAbout();
+
+// ---------- filter controls ----------
+const fCont = $("fCont"), fCountry = $("fCountry");
+fCont.innerHTML = `<option value="">All continents</option>` + Object.keys(CONTINENTS).map(c => `<option value="${c}">${c}</option>`).join("");
+function fillCountries() {
+  const names = [...byName.keys()]
+    .filter(n => !filter.continent || continentOf.get(n) === filter.continent)
+    .sort((a, b) => a.localeCompare(b));
+  fCountry.innerHTML = `<option value="">${filter.continent ? `All of ${filter.continent}` : "All countries"}</option>` +
+    names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  fCountry.value = filter.country;
+}
+function setFilter(continent, country) {
+  if (country && !byName.has(country)) country = "";
+  if (continent && !CONTINENTS[continent]) continent = "";
+  filter.continent = continent; filter.country = country;
+  allowed = country ? [byName.get(country)]
+    : continent ? countries.filter(f => continentOf.get(nameOf(f)) === continent) : null;
+  allowedSet = allowed && new Set(allowed.map(nameOf));
+  allowedW = allowed && (() => { const w = allowed.map(f => Math.sqrt(d3.geoArea(f))); return { w, total: d3.sum(w) }; })();
+  filterGeo = allowed && { type: "FeatureCollection", features: allowed };
+  fCont.value = continent; fillCountries();
+  $("trackLbl").textContent = country ? `${continent ? continent.toUpperCase() + " › " : ""}${country.toUpperCase()}`
+    : continent ? continent.toUpperCase() : "ALL REGIONS";
+  try { localStorage.setItem("skywatch-filter", JSON.stringify(filter)); } catch (e) {}
+}
+fCont.addEventListener("change", () => {
+  setFilter(fCont.value, "");
+  startSource(mode);
+  if (!fCont.value) focusOn([-rot[0], -rot[1]], 1);
+});
+fCountry.addEventListener("change", () => {
+  const v = fCountry.value;
+  setFilter(v ? (continentOf.get(v) || filter.continent) : filter.continent, v);
+  startSource(mode);
+});
+
+let saved = "gen", savedFilter = {};
+try {
+  saved = localStorage.getItem("skywatch-source") || "gen";
+  savedFilter = JSON.parse(localStorage.getItem("skywatch-filter") || "{}") || {};
+} catch (e) {}
+setFilter(savedFilter.continent || "", savedFilter.country || "");
+startSource(saved === "real" && REAL.length ? "real" : "gen");
+requestAnimationFrame(frame);
+})();
+</script>
